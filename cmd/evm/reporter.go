@@ -107,10 +107,17 @@ func report(ctx *cli.Context, results []testResult) {
 }
 
 // exitIncomplete is the exit status of a blocktest, enginetest or buildtest run
-// that could not run all of its input: a path that does not exist or cannot be read, or a
-// fixture file that cannot be parsed. A run that ran everything exits 0 when
-// every test passed and 1 when any failed.
+// that could not run all of its input: a usage error, such as a flag the command
+// does not take, a path that does not exist or cannot be read, or a fixture file
+// that cannot be parsed. A run that ran everything exits 0 when every test
+// passed and 1 when any failed.
 const exitIncomplete = 2
+
+// usageError makes a runner exit with exitIncomplete on a usage error, before
+// any fixture runs, and reports the error on stderr rather than stdout.
+func usageError(_ *cli.Context, err error, _ bool) error {
+	return cli.Exit(err, exitIncomplete)
+}
 
 // failures returns an error counting the results that did not pass, if any,
 // so the run exits 1.

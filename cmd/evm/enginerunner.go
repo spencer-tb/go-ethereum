@@ -42,10 +42,11 @@ import (
 )
 
 var engineTestCommand = &cli.Command{
-	Action:    engineTestCmd,
-	Name:      "enginetest",
-	Usage:     "Executes the given engine API tests. Filenames can be fed via standard input (batch mode) or as arguments.",
-	ArgsUsage: "<path>...",
+	Action:       engineTestCmd,
+	Name:         "enginetest",
+	Usage:        "Executes the given engine API tests. Filenames can be fed via standard input (batch mode) or as arguments.",
+	ArgsUsage:    "<path>...",
+	OnUsageError: usageError,
 	Flags: slices.Concat([]cli.Flag{
 		DumpFlag,
 		HumanReadableFlag,

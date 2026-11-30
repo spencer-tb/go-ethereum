@@ -1028,6 +1028,35 @@ func TestRunnersRejectBadPaths(t *testing.T) {
 	}
 }
 
+// TestRunnersRejectUnknownFlags checks that a runner given a flag it does not
+// take exits with exitIncomplete before running anything, and names the flag on
+// stderr. buildtest takes none of the BAL flags.
+func TestRunnersRejectUnknownFlags(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		runner, flag, file string
+	}{
+		{"blocktest", "--no-such-flag", "./testdata/blocktest_bal.json"},
+		{"enginetest", "--no-such-flag", "./testdata/enginetest_bal.json"},
+		{"buildtest", "--no-such-flag", "./testdata/enginetest_bal.json"},
+		{"buildtest", "--bal-sequential", "./testdata/enginetest_bal.json"},
+	} {
+		tt := cmdtest.NewTestCmd(t, nil)
+		tt.Run("evm-test", tc.runner, tc.flag, tc.file)
+		stdout := tt.Output()
+		tt.WaitExit()
+		if status := tt.ExitStatus(); status != exitIncomplete {
+			t.Errorf("%s %s: exit status %d, want %d", tc.runner, tc.flag, status, exitIncomplete)
+		}
+		if len(stdout) != 0 {
+			t.Errorf("%s %s: stdout is not empty:\n%s", tc.runner, tc.flag, stdout)
+		}
+		if stderr := tt.StderrText(); !strings.Contains(stderr, strings.TrimLeft(tc.flag, "-")) {
+			t.Errorf("%s %s: stderr does not name the flag:\n%s", tc.runner, tc.flag, stderr)
+		}
+	}
+}
+
 // TestRunnersSkipMetaDirectory checks that a fixture directory's .meta folder,
 // which holds files that are not fixtures, is not run.
 func TestRunnersSkipMetaDirectory(t *testing.T) {

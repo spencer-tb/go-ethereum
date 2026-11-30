@@ -33,10 +33,11 @@ import (
 )
 
 var blockTestCommand = &cli.Command{
-	Action:    blockTestCmd,
-	Name:      "blocktest",
-	Usage:     "Executes the given blockchain tests. Filenames can be fed via standard input (batch mode) or as arguments.",
-	ArgsUsage: "<path>...",
+	Action:       blockTestCmd,
+	Name:         "blocktest",
+	Usage:        "Executes the given blockchain tests. Filenames can be fed via standard input (batch mode) or as arguments.",
+	ArgsUsage:    "<path>...",
+	OnUsageError: usageError,
 	Flags: slices.Concat([]cli.Flag{
 		DumpFlag,
 		HumanReadableFlag,

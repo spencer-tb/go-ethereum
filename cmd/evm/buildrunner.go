@@ -37,10 +37,11 @@ import (
 )
 
 var buildTestCommand = &cli.Command{
-	Action:    buildTestCmd,
-	Name:      "buildtest",
-	Usage:     "Builds the valid payloads of the given engine API tests with geth's block builder and compares them with the fixtures. Filenames can be fed via standard input (batch mode) or as arguments.",
-	ArgsUsage: "<path>...",
+	Action:       buildTestCmd,
+	Name:         "buildtest",
+	Usage:        "Builds the valid payloads of the given engine API tests with geth's block builder and compares them with the fixtures. Filenames can be fed via standard input (batch mode) or as arguments.",
+	ArgsUsage:    "<path>...",
+	OnUsageError: usageError,
 	Flags: []cli.Flag{
 		HumanReadableFlag,
 		RunFlag,
